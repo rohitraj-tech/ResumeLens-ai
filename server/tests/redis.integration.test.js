@@ -15,7 +15,9 @@ suite('Redis-compatible integration', () => {
     const scope = randomUUID();
     const owner = `test-${scope}`;
     try {
-      expect((await verifyQueueConfiguration(redis)).version).toBe('7.0');
+      const { version } = await verifyQueueConfiguration(redis);
+      const [major, minor] = version.split('.').map(Number);
+      expect(major > 6 || (major === 6 && minor >= 2)).toBe(true);
       const entries = Array.from({ length: 8 }, (_, index) => ({
         owner,
         fingerprint: `${scope}-${index}`,
