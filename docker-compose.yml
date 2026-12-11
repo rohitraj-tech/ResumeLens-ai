@@ -1,0 +1,107 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment: &application-environment
+      NODE_ENV: development
+      LOG_PRETTY: 'false'
+      SERVE_CLIENT: 'true'
+      PORT: '4000'
+      MONGODB_URI: mongodb://mongo:27017/resumelens_ai
+      QUEUE_REDIS_URL: redis://queue:6379
+      CACHE_REDIS_URL: redis://cache:6379
+      CORS_ORIGIN: ${APP_ORIGIN:-http://localhost:4000}
+      JWT_SECRET: ${JWT_SECRET:?Set a unique JWT_SECRET in .env}
+    ports:
+      - '127.0.0.1:${APP_PORT:-4000}:4000'
+    depends_on:
+      mongo: { condition: service_healthy }
+      queue: { condition: service_healthy }
+      cache: { condition: service_healthy }
+    restart: unless-stopped
+    mem_limit: 512m
+
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      <<: *application-environment
+      SERVE_CLIENT: 'false'
+    command: ['node', 'server/src/worker.js']
+    depends_on:
+      mongo: { condition: service_healthy }
+      queue: { condition: service_healthy }
+    restart: unless-stopped
+    mem_limit: 384m
+    # Liveness only; this does not prove that the worker is processing jobs.
+    healthcheck:
+      test: ['CMD', 'node', '-e', 'process.kill(1, 0)']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  queue:
+    image: valkey/valkey:8.0
+    command:
+      [
+        'valkey-server',
+        '--appendonly',
+        'yes',
+        '--appendfsync',
+        'always',
+        '--maxmemory',
+        '256mb',
+        '--maxmemory-policy',
+        'noeviction'
+      ]
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - queue_data:/data
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cache:
+    image: valkey/valkey:8.0
+    command:
+      [
+        'valkey-server',
+        '--save',
+        '',
+        '--appendonly',
+        'no',
+        '--maxmemory',
+        '128mb',
+        '--maxmemory-policy',
+        'allkeys-lru'
+      ]
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:6380:6379'
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo:
+    image: mongo:7.0
+    command: ['mongod', '--wiredTigerCacheSizeGB', '0.25', '--bind_ip_all']
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_data:
+  queue_data:

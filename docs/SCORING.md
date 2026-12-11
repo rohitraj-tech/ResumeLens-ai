@@ -1,0 +1,24 @@
+# Estimated job-match scoring
+
+The server calculates `match-v1` deterministically from the validated analysis, the normalized contact-masked resume snapshot, and the contact-masked job snapshot. The AI provider does not return the numeric score. An identical set of inputs and weights produces the same output. The result is an estimate for review, not an official ATS score, a measure of ability, or a hiring probability. The quality and completeness of extracted requirements and semantic classifications still affect the score; Gemini results are model interpretations and mock results are a labeled fixed-dictionary simulation.
+
+## Default components
+
+Each component is on a 0–100 scale. Defaults are 40% required skills, 25% relevant experience/projects, 15% preferred skills, 10% structure and 10% role terminology.
+
+1. **Required and preferred coverage:** Normalize known aliases, group duplicates, and count each distinct skill once. A direct match with a valid resume quotation earns 1; a related match with a valid quotation earns 0.5; missing, uncertain, invalid or flagged evidence earns 0. Divide the credit sum by the number of distinct requirements in that category. For conflicting duplicates, the lowest credit wins and required takes precedence over preferred. Job quotation offsets must also match the saved job snapshot. Uncertain-priority requirements are not counted in either category.
+2. **Experience/projects:** Count unique, valid, unflagged quotations within recognized Experience, Work Experience, Employment or Projects sections. Divide by 3 and cap at 100%. With a recognized section and no accepted quotations this is 0; with no recognized section it is unavailable. An AI-selected quotation is not proof that the experience happened or is relevant.
+3. **Structure:** Each distinct recognized Skills, Experience, Education and Projects heading contributes 25 points. Other recognized headings mark section boundaries but do not contribute. If at least 20 non-stopword tokens of four or more characters exist and one token exceeds 30% of them, cap this component at 50%.
+4. **Role terminology:** Lowercase Unicode letter/number tokens of four or more characters, remove the fixed stopword list in `scoring.js`, deduplicate, sort and take the first 50 job tokens. Divide the number of those distinct tokens occurring in the resume by the number of job tokens. Repeated occurrences cannot increase this component; terminology matching is exact rather than alias-based. Flagged claims are masked before resume tokenization.
+
+The server verifies quotation offsets by slicing the exact stored source. Evidence overlapping any claim flagged by the provider is excluded from coverage and experience scoring, and those claim occurrences are masked for terminology and repetition checks. A flag is an uncertain suggestion for review, **not** a finding of dishonesty. The algorithm cannot verify the truth of a document, infer missing experience, or reliably determine whether a skill list is meaningful.
+
+Unavailable components are omitted and the remaining weights are proportionally redistributed. If no verified required or preferred requirements exist, or if all available component weights are zero, the total is unavailable rather than fabricated. Displayed component values, effective weights and totals are rounded to two decimals after calculation. The unrounded values are used to compute the total.
+
+Override weights with the `SCORING_WEIGHTS` JSON environment variable shown in `.env.example`; all five values must be non-negative and sum to 1. The weights and scoring version are saved with each analysis. Changing weights affects only new analyses. Analyses created before Phase 6 have no score or stored input snapshots and are not backfilled.
+
+## Data retention and evidence
+
+Each new analysis stores separate contact-masked resume and job snapshots so the scoring and source offsets remain reproducible after the originals change. Contact masking is best effort and other personal information may remain. The authenticated owner can delete an analysis from its detail view, which removes its snapshots and linked execution metadata; deleting a resume or job by itself does **not** delete analyses. `DELETE /api/v1/analyses/:id` requires authentication, ownership and CSRF protection. As with other cross-collection writes on standalone MongoDB, an interruption can leave execution metadata after an analysis is deleted.
+
+Evidence offsets are zero-based UTF-16 positions with an exclusive end. The explorer highlights only if the current saved snapshot exactly matches the quotation at those offsets. Older records have an explicit empty state instead of an invented highlight. Search, section navigation and skill selection operate locally on the loaded snapshot.

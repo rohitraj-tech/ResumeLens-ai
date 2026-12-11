@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+npm-debug.log*
+.DS_Store
+.idea/
+.vscode/
+playwright-report/
+test-results/
+tests/load/.tools/
+tests/load/.fixtures.json
+tests/load/.synthetic.pdf
+tests/load/results/

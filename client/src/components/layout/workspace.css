@@ -1,0 +1,52 @@
+.workspace {
+  background: var(--bg);
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--surface);
+}
+.sidebar-top {
+  position: sticky;
+  top: -20px;
+  z-index: 1;
+  background: var(--surface);
+  padding-top: 2px;
+}
+.side-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.side-link.active {
+  color: var(--primary);
+}
+.workspace-header {
+  gap: 20px;
+}
+.workspace-header .breadcrumbs {
+  margin-right: auto;
+}
+.breadcrumbs a:hover {
+  color: var(--primary);
+}
+@media (max-width: 800px) {
+  .sidebar {
+    visibility: hidden;
+  }
+  .sidebar.mobile-open {
+    visibility: visible;
+  }
+  .workspace-header {
+    gap: 10px;
+  }
+  .workspace-header .breadcrumbs {
+    min-width: 0;
+  }
+  .breadcrumbs strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+client/dist
+**/test-results
+tests/load/results
+tests/load/.tools
+.git
+.env
+.env.*
+*.log
+coverage

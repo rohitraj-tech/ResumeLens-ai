@@ -1,0 +1,208 @@
+.analysis-result {
+  scroll-margin-top: 20px;
+}
+.analysis-result .result-limitations {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 12px;
+}
+.result-limitations summary {
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 600;
+}
+.result-limitations p,
+.result-formula {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.result-score-overview {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) minmax(160px, 0.65fr);
+  gap: 28px;
+  align-items: center;
+  padding: 26px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.result-score-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+}
+.result-score-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.result-score-ring circle {
+  fill: none;
+  stroke-width: 7;
+}
+.result-score-ring .score-track {
+  stroke: var(--border);
+}
+.result-score-ring .score-progress {
+  stroke: var(--primary);
+  stroke-linecap: round;
+}
+.result-score-ring strong {
+  position: relative;
+  font:
+    600 clamp(19px, 2.2vw, 28px) 'JetBrains Mono',
+    monospace;
+  letter-spacing: -0.06em;
+}
+.result-score-copy h3 {
+  margin: 10px 0;
+}
+.result-score-copy p,
+.result-coverage p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.result-score-copy small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.result-coverage {
+  border-left: 1px solid var(--border);
+  padding-left: 25px;
+}
+.result-coverage strong {
+  color: var(--text);
+}
+.result-formula {
+  margin: 18px 0;
+}
+.result-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+}
+.result-panel-heading h3 {
+  margin: 10px 0;
+}
+.result-panel-heading > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.result-filters {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.result-filters input,
+.result-filters select {
+  min-width: 0;
+  width: 100%;
+}
+.result-skill-row {
+  width: 100%;
+  text-align: left;
+}
+.result-skills > h3 {
+  margin-top: 32px;
+}
+.analysis-result .explorer {
+  gap: 12px;
+}
+.analysis-result .explorer-source,
+.analysis-result .explorer-detail {
+  background: var(--surface-2);
+  padding: 22px;
+}
+.analysis-result .resume-source {
+  border: 1px solid var(--border);
+}
+.analysis-result .skill-buttons button:hover,
+.analysis-result .section-nav button:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+.result-match {
+  font:
+    10px 'JetBrains Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.match-direct,
+.match-related {
+  color: var(--primary);
+}
+.match-uncertain {
+  color: var(--warning);
+}
+.match-missing {
+  color: var(--muted);
+}
+.analysis-result .evidence-detail .section-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+}
+.analysis-result .evidence-detail p {
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.analysis-result .evidence-detail blockquote {
+  border-color: var(--primary);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .result-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .result-score-overview {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+  .result-score-ring {
+    width: 130px;
+    height: 130px;
+  }
+  .result-coverage {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding: 16px 0 0;
+  }
+}
+@media (max-width: 600px) {
+  .result-score-overview {
+    grid-template-columns: 1fr;
+  }
+  .result-coverage {
+    grid-column: auto;
+  }
+  .result-filters {
+    grid-template-columns: 1fr;
+  }
+  .analysis-result .explorer-source,
+  .analysis-result .explorer-detail {
+    padding: 16px;
+  }
+  .analysis-result .breakdown-list {
+    grid-template-columns: 1fr;
+  }
+}
+.analysis-result > .section-label {
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  overflow-wrap: anywhere;
+}

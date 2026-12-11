@@ -1,0 +1,107 @@
+.analysis-workflow {
+  max-width: 1050px;
+}
+.analysis-workflow > h1 {
+  margin-top: 18px;
+}
+.analysis-workflow .workflow-nav {
+  margin: 32px 0 20px;
+  gap: 8px;
+}
+.analysis-workflow .workflow-nav li {
+  flex: 1;
+}
+.analysis-workflow .workflow-nav button {
+  width: 100%;
+  text-align: left;
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.analysis-workflow .workflow-nav button.current {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--surface-2);
+}
+.analysis-workflow .workflow-nav button:disabled {
+  opacity: 0.65;
+}
+.analysis-workflow .workflow-nav button.current:disabled {
+  opacity: 1;
+}
+.analysis-workflow .document-panel {
+  padding: clamp(22px, 4vw, 42px);
+}
+.analysis-workflow .drop-zone {
+  margin: 24px 0;
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+.analysis-workflow .drop-zone svg {
+  color: var(--primary);
+}
+.analysis-workflow .review-block {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 20px;
+  margin: 20px 0;
+}
+.analysis-workflow .review-block pre {
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.workflow-privacy {
+  margin: 24px 0;
+  padding: 20px;
+  border-left: 2px solid var(--primary);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.workflow-privacy p {
+  line-height: 1.7;
+}
+.workflow-privacy a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.workflow-privacy label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.workflow-processing {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.workflow-processing p {
+  max-width: 620px;
+  line-height: 1.7;
+}
+.workflow-processing-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+@media (max-width: 700px) {
+  .analysis-workflow .workflow-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .analysis-workflow .document-actions {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+package-lock.json
+tests/load/.tools
+tests/load/.fixtures.json
+tests/load/.synthetic.pdf
+tests/load/results

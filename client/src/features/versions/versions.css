@@ -1,0 +1,222 @@
+.versions-page {
+  max-width: 1300px;
+}
+.versions-page > h1 {
+  margin-top: 18px;
+}
+.versions-workspace {
+  margin-top: 30px;
+}
+.versions-workspace > .auth-field {
+  max-width: 560px;
+}
+.version-timeline {
+  margin: 32px 0;
+  padding: 24px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.version-timeline-heading,
+.version-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+}
+.version-timeline-heading h2,
+.version-section-heading h2 {
+  margin: 10px 0 0;
+  font-size: 21px;
+}
+.version-timeline-heading > span,
+.version-section-heading > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.version-timeline ol {
+  list-style: none;
+  margin: 25px 0 0;
+  padding: 0;
+}
+.version-timeline li {
+  position: relative;
+  border-left: 1px solid var(--border);
+  margin-left: 7px;
+  padding-left: 20px;
+}
+.version-timeline li:last-child {
+  border-left-color: transparent;
+}
+.version-timeline-item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  padding: 15px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+.version-timeline-item:hover,
+.version-timeline-item.is-selected {
+  background: var(--bg);
+  border-color: var(--border);
+}
+.version-timeline-item.is-selected {
+  border-color: var(--primary);
+}
+.version-dot {
+  position: absolute;
+  left: -26px;
+  top: 21px;
+  width: 11px;
+  height: 11px;
+  background: var(--surface-2);
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+}
+.version-timeline-content {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.version-timeline-content strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.version-timeline-content time,
+.version-timeline-content small {
+  color: var(--muted);
+  font:
+    10px 'JetBrains Mono',
+    monospace;
+}
+.version-timeline-content > span {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.version-selects,
+.version-analysis-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.version-selects select,
+.version-analysis-selects select {
+  width: 100%;
+  min-width: 0;
+}
+.version-selected,
+.version-compare {
+  margin: 28px 0 0;
+  padding: 24px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.version-selected h2 {
+  margin-top: 0;
+}
+.version-selected p,
+.version-compare p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.version-selected pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 350px;
+  overflow: auto;
+  padding: 18px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font:
+    12px/1.8 'JetBrains Mono',
+    monospace;
+}
+.version-selected .auth-field {
+  max-width: 480px;
+}
+.version-compare .version-diff {
+  padding: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font:
+    12px/1.9 'JetBrains Mono',
+    monospace;
+  max-height: 500px;
+  overflow: auto;
+}
+.version-score {
+  border-top: 1px solid var(--border);
+  margin-top: 28px;
+  padding-top: 24px;
+}
+.version-score h3 {
+  margin: 12px 0;
+}
+.version-score-values {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  margin-top: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.version-score-values span,
+.version-score-values small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.version-score-values strong {
+  font:
+    20px 'JetBrains Mono',
+    monospace;
+  color: var(--primary);
+}
+.version-coverage {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.version-coverage strong {
+  font-family: 'JetBrains Mono', monospace;
+}
+.version-incompatible {
+  border-left: 2px solid var(--warning);
+  padding: 12px;
+  background: var(--bg);
+}
+@media (max-width: 700px) {
+  .version-selects,
+  .version-analysis-selects {
+    grid-template-columns: 1fr;
+  }
+  .version-timeline,
+  .version-selected,
+  .version-compare {
+    padding: 17px;
+  }
+  .version-timeline-heading,
+  .version-section-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .version-score-values strong {
+    font-size: 16px;
+  }
+}
