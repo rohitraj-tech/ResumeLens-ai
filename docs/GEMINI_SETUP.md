@@ -1,0 +1,14 @@
+# Gemini setup for a zero-budget local demo
+
+The application currently defaults to a deterministic mock. Gemini is optional, and live integration has not been verified in this workspace. Never enable billing or buy credits to complete this setup. Google may change availability, limits, and data-handling terms.
+
+1. Open [Google AI Studio](https://aistudio.google.com/) and sign in. Select a project whose billing is disabled. Do not upgrade the project or add a payment method.
+2. In AI Studio, check the project's rate-limit and billing screens. Confirm that the desired text model is available to that project on the free tier. If free access is unavailable, keep mock mode; do not switch to a paid tier. See Google's [pricing](https://ai.google.dev/gemini-api/docs/pricing) and [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+3. Google's [deprecation guidance](https://ai.google.dev/gemini-api/docs/deprecations) states that access to the example default `gemini-2.5-flash-lite` requires prior Gemini 2.5 usage. A new project may need a different model that AI Studio explicitly shows as available on its free tier. Model access and compatibility with this application remain unverified until tested.
+4. Use AI Studio's API key page to create a key for that same project, following Google's [API-key instructions](https://ai.google.dev/gemini-api/docs/api-key). Never share the key in chat, screenshots, Git, or frontend code.
+5. Open the root `.env` locally. Only after verifying the above, set `AI_PROVIDER=gemini`, `AI_MODEL` to the exact verified model ID, `GEMINI_API_KEY` to the private key, and `AI_FREE_TIER_CONFIRMED=true`. Review the app's request/token caps against the actual project limits. These caps do not verify billing and do not account for other applications using the same project.
+6. Restart the API from a fresh terminal. Existing shell environment overrides take precedence over `.env`; stop any mock-only preview that set `AI_PROVIDER=mock` in its environment before starting `npm run dev` again. Check that the Analysis screen shows the configured provider and model.
+7. Use a small **synthetic** resume and job description for the first analysis, and read and accept the external-provider consent notice. The app may send data to Google despite best-effort contact masking; Google controls its own retention and data practices. Do not use sensitive resumes for the initial check.
+8. If the provider returns an error, check model access, project quotas, billing state and the private key locally. Do not paste the key or personal resume into logs or chat. To return to local demo mode, set `AI_PROVIDER=mock` and restart the API.
+
+No live provider call or billing change was made by these instructions. A successful test must be recorded only after it actually occurs.

@@ -17,6 +17,7 @@ const analysisJobSchema = new mongoose.Schema(
       required: true
     },
     consent: { type: Boolean, default: false },
+    cancelRequested: { type: Boolean, default: false },
     strategy: { type: String, enum: ['grouped', 'sequential'], required: true },
     analysisId: mongoose.Schema.Types.ObjectId,
     errorCode: String,

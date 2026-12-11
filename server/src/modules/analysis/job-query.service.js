@@ -7,7 +7,7 @@ export async function findOwnedJob({
   findRecord = (jobId, userId) =>
     AnalysisJob.findOne({ _id: jobId, owner: userId })
       .select(
-        'status analysisId errorCode attempts resumeId resumeVersionId jobDescriptionId createdAt updatedAt'
+        'status cancelRequested analysisId errorCode attempts resumeId resumeVersionId jobDescriptionId createdAt updatedAt'
       )
       .lean(),
   listPending = listDurableAdmissions

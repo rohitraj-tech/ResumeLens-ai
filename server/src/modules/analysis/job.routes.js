@@ -140,6 +140,21 @@ export function createJobRouter({ config }) {
       job = await AnalysisJob.findOne({ _id: parsed.data, owner }).lean();
     }
     if (!job) throw missing();
+    if (job.status === 'running') {
+      const requested = await AnalysisJob.findOneAndUpdate(
+        { _id: parsed.data, owner, status: 'running' },
+        { $set: { cancelRequested: true } },
+        { returnDocument: 'after' }
+      ).lean();
+      if (!requested)
+        throw new AppError('This job has reached validation and can no longer be cancelled.', {
+          statusCode: 409,
+          code: 'JOB_NOT_CANCELLABLE'
+        });
+      return res.json({
+        job: { _id: requested._id, status: requested.status, cancelRequested: true }
+      });
+    }
     if (job.status !== 'cancelled') {
       const updated = await AnalysisJob.findOneAndUpdate(
         { _id: parsed.data, owner, status: { $in: ['initializing', 'queued'] } },

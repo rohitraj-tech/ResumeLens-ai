@@ -12,7 +12,7 @@ test('real saved mock analysis displays score, filters and verified evidence res
   await page.getByLabel('Password', { exact: true }).fill('synthetic-password-123');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/app$/);
-  const headers = { Origin: 'http://127.0.0.1:5173', 'X-CSRF-Protection': '1' };
+  const headers = { Origin: new URL(page.url()).origin, 'X-CSRF-Protection': '1' };
   const resume = await page.request.post('/api/v1/resumes', {
     headers,
     data: {

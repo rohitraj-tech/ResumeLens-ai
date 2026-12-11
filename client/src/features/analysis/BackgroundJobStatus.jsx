@@ -82,6 +82,17 @@ export function BackgroundJobStatus({ jobId, consent, external, setParams }) {
           Cancel queued job
         </button>
       )}
+      {job?.status === 'running' && !job.cancelRequested && (
+        <button className="button secondary" disabled={busy} onClick={cancel}>
+          Request cancellation
+        </button>
+      )}
+      {job?.status === 'running' && job.cancelRequested && (
+        <p>
+          Cancellation requested. The current provider request may finish and consume quota; the
+          worker will stop before validation when possible. A result already saved may complete.
+        </p>
+      )}
       {['failed', 'cancelled'].includes(job?.status) && (
         <button
           className="button secondary"

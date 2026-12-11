@@ -52,4 +52,21 @@ describe('background job status', () => {
     expect(await screen.findByText(/Daily AI usage limit reached/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry background analysis' })).toBeInTheDocument();
   });
+  it('shows a running cancellation as requested rather than immediately cancelled', async () => {
+    let requested = false;
+    documentRequest.mockImplementation(async (path, options) => {
+      if (options?.method === 'POST') requested = true;
+      return { job: { status: 'running', cancelRequested: requested } };
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Request cancellation' }));
+    expect(await screen.findByText(/Cancellation requested/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Retry background analysis' })
+    ).not.toBeInTheDocument();
+    expect(documentRequest).toHaveBeenCalledWith('/analysis-jobs/job-one/cancel', {
+      method: 'POST',
+      body: {}
+    });
+  });
 });

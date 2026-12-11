@@ -9,7 +9,6 @@ import { releaseDurableAdmission } from './durable-admission.js';
 const retryable = new Set(['AI_TIMEOUT', 'AI_PROVIDER_FAILED']);
 const terminal = new Set(['completed', 'failed', 'cancelled']);
 
-// Processor core is not yet registered with the running application.
 // The token fences job-state writes from a worker that lost its queue lock.
 export async function processAnalysisJob({
   jobId,
@@ -36,14 +35,39 @@ export async function processAnalysisJob({
   const owner = String(job.owner);
   const finish = async (state, fields = {}) => {
     const result = await jobs.updateOne(
-      { _id: jobId, owner, executionToken: token, status: { $in: ['running', 'validating'] } },
+      {
+        _id: jobId,
+        owner,
+        executionToken: token,
+        status: { $in: ['running', 'validating'] },
+        ...(state === 'failed' ? { cancelRequested: { $ne: true } } : {})
+      },
       { $set: { status: state, ...fields }, $unset: { executionToken: '' } }
     );
     if (!result.modifiedCount) return false;
     await release({ jobId, owner, fingerprint: job.fingerprint });
     return true;
   };
+  const finishCancellation = async () => {
+    const result = await jobs.updateOne(
+      { _id: jobId, owner, executionToken: token, status: 'running', cancelRequested: true },
+      { $set: { status: 'cancelled' }, $unset: { executionToken: '' } }
+    );
+    if (!result.modifiedCount) return false;
+    await release({ jobId, owner, fingerprint: job.fingerprint });
+    return true;
+  };
   try {
+    if (job.cancelRequested) {
+      const existing = await Analysis.findOne({ owner, backgroundJobId: jobId })
+        .select('_id')
+        .lean();
+      if (existing) {
+        const updated = await finish('completed', { analysisId: existing._id });
+        return { status: updated ? 'completed' : 'superseded' };
+      }
+      if (await finishCancellation()) return { status: 'cancelled' };
+    }
     if (job.fingerprint.startsWith('resumelens:analysis:')) {
       const provider = getProvider(config);
       const actual = buildJobFingerprint({
@@ -75,14 +99,35 @@ export async function processAnalysisJob({
           : undefined,
       onValidating: async () => {
         const result = await jobs.updateOne(
-          { _id: jobId, owner, executionToken: token, status: { $in: ['running', 'validating'] } },
+          {
+            _id: jobId,
+            owner,
+            executionToken: token,
+            status: { $in: ['running', 'validating'] },
+            cancelRequested: { $ne: true }
+          },
           { $set: { status: 'validating' } }
         );
-        if (!result.matchedCount)
+        if (!result.matchedCount) {
+          const pendingCancellation = await jobs
+            .findOne({
+              _id: jobId,
+              owner,
+              executionToken: token,
+              status: 'running',
+              cancelRequested: true
+            })
+            .lean();
+          if (pendingCancellation)
+            throw new AppError('Cancellation was requested.', {
+              statusCode: 409,
+              code: 'JOB_CANCELLED'
+            });
           throw new AppError('The worker no longer owns this job.', {
             statusCode: 409,
             code: 'JOB_SUPERSEDED'
           });
+        }
       },
       config: { ...config, AI_STRATEGY: job.strategy }
     });
@@ -95,19 +140,28 @@ export async function processAnalysisJob({
       const updated = await finish('completed', { analysisId: existing._id });
       return { status: updated ? 'completed' : 'superseded' };
     }
+    if (await finishCancellation()) return { status: 'cancelled' };
     const code =
       typeof error?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(error.code)
         ? error.code
         : 'ANALYSIS_FAILED';
     if (retryable.has(code) && attemptsMade + 1 < maxAttempts) {
       const result = await jobs.updateOne(
-        { _id: jobId, owner, executionToken: token, status: { $in: ['running', 'validating'] } },
+        {
+          _id: jobId,
+          owner,
+          executionToken: token,
+          status: { $in: ['running', 'validating'] },
+          cancelRequested: { $ne: true }
+        },
         { $set: { status: 'queued', errorCode: code }, $unset: { executionToken: '' } }
       );
       if (result.modifiedCount) throw error;
+      if (await finishCancellation()) return { status: 'cancelled' };
       return { status: 'superseded' };
     }
     const updated = await finish('failed', { errorCode: code });
+    if (!updated && (await finishCancellation())) return { status: 'cancelled' };
     return { status: updated ? 'failed' : 'superseded' };
   }
 }

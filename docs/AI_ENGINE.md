@@ -4,6 +4,8 @@ Authenticated users select their own saved resume and job description and can su
 
 ## Providers and zero-budget setup
 
+**Model access check (11 December 2026):** Google's [deprecation guidance](https://ai.google.dev/gemini-api/docs/deprecations) states that `gemini-2.5-flash-lite` access requires prior Gemini 2.5 model usage. Google's [pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists free-tier input and output for this model, but access, quota, and billing state are project-specific. Do not assume a newly created project can use it; check AI Studio and configure an available free-tier model. Follow [GEMINI_SETUP.md](GEMINI_SETUP.md); live integration remains unverified.
+
 `AI_PROVIDER=mock` is the default. It is a deterministic local simulation with a small fixed skills dictionary, intended for tests and clearly labeled synthetic demonstrations. It is not live AI and does not make semantic inferences. Normal automated tests make no external AI calls.
 
 The Gemini adapter uses the official `@google/genai` SDK. Its default model is `gemini-2.5-flash-lite`; `AI_MODEL`, `GEMINI_API_KEY`, timeout, output token/byte limits and daily request/token reservation caps are configured through environment variables. Google lists free-tier input and output for that model in its [pricing documentation](https://ai.google.dev/gemini-api/docs/pricing). Google says active rate limits depend on the project and can be viewed in [AI Studio](https://ai.google.dev/gemini-api/docs/rate-limits). Verify the current model, region, project quota, terms and billing status before enabling it. The project-specific free quota could not be verified here.

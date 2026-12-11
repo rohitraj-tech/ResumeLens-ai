@@ -1,9 +1,12 @@
-param([string[]]$Scenarios = @('smoke', 'normal', 'burst', 'target', 'spike', 'soak'), [ValidateRange(1, 8)][int]$ParserConcurrency = 4)
+param([string[]]$Scenarios = @('smoke', 'normal', 'burst', 'target', 'spike', 'soak'), [ValidateRange(1, 8)][int]$ParserConcurrency = 4, [ValidatePattern('^([a-zA-Z0-9_-]{1,64})?$')][string]$ResultLabel = '')
 $ErrorActionPreference = 'Stop'
 $workspace = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $fixturePath = Join-Path $workspace 'tests\load\.fixtures.json'
 $pdfPath = Join-Path $workspace 'tests\load\.synthetic.pdf'
 $resultsPath = Join-Path $workspace 'tests\load\results'
+if (!$ResultLabel) { $ResultLabel = 'run-' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8) }
+$resultsPath = Join-Path $resultsPath $ResultLabel
+if (Test-Path -LiteralPath $resultsPath) { throw 'Result label already exists; refusing to overwrite prior measurements.' }
 $k6Path = Join-Path $workspace 'tests\load\.tools\k6-v1.8.3-windows-amd64\k6.exe'
 $allowed = @('smoke', 'normal', 'burst', 'target', 'spike', 'soak')
 foreach ($scenario in $Scenarios) { if ($scenario -notin $allowed) { throw 'Unknown load-test scenario.' } }
@@ -78,6 +81,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Could not collect load outcomes.' }
   }
   Write-Output "Synthetic MongoDB directory: $dbPath"
+  Write-Output "Load test results: $resultsPath"
 } finally {
   foreach ($process in @($load, $worker, $api, $mongo)) { if ($process -and !$process.HasExited) { Stop-Process -InputObject $process -ErrorAction SilentlyContinue } }
   # These exact, previously absent files were created by this script inside the workspace.

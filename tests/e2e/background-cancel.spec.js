@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Run with the disposable queue available and no worker, so cancellation is deterministic.
 test('cancels a queued job and retries it', async ({ page, context }) => {
-  const origin = 'http://127.0.0.1:5173';
+  const origin = new URL(test.info().project.use.baseURL).origin;
   const headers = { Origin: origin, 'X-CSRF-Protection': '1' };
   await page.goto('/register');
   await page.getByLabel('Name', { exact: true }).fill('Synthetic Cancel');

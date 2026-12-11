@@ -1,5 +1,25 @@
 # Implementation status
 
+## Route loading and worker-backed browser verification
+
+- Feature pages now load on demand. In the local production build, the main JavaScript chunk changed from 535.66 kB (159.39 kB gzip) to 440.11 kB (134.33 kB gzip); this is a build-size measurement, not a runtime latency benchmark. The Recharts chunk remains separately loaded.
+- After the router, cancellation and lazy-loading changes, a mock-only browser run passed the full registration-to-report journey, evidence, Back/Forward unsaved-edit prompts and worker-backed job tracking across refresh. A separate queued-cancellation/retry browser scenario also passed. The 92-test isolated backend suite and 25 frontend tests passed. Live-provider cancellation was not tested.
+
+## Best-effort running-job cancellation
+
+- Owners can request cancellation while a background job is running. The worker checks the request atomically before entering validation; the UI shows a pending request rather than claiming immediate cancellation. An in-flight provider call is not interrupted and may consume quota; cancellation is rejected after validation begins. Previously saved results take precedence. This does not eliminate every stale-worker persistence or crash-recovery race.
+- Isolated synthetic tests covered owner isolation, running cancellation, cancellation-versus-validation, queued cancellation, worker recovery, outbox and idempotency. The complete isolated server suite passed 92 tests, and 25 frontend tests and the production build passed. No live provider was called.
+
+## Remaining-work verification and upload experiment
+
+- Tested an experimental bounded upload-wait queue with a local synthetic mock workload at 100 VUs for 10 minutes. The run produced 1,599 `PARSER_BUSY` responses and successful upload p95 of 7.47 seconds; it did not demonstrate an improvement, so the queue implementation was removed. The 2,469 unique accepted jobs reconciled to completed records and analyses, with one coalesced duplicate. No production-capacity claim is made. See `docs/LOAD_TEST_RESULTS.md` for complete conditions and limits.
+- Added unique result directories to the load runner so future runs do not overwrite existing measurements. Added `docs/GEMINI_SETUP.md` with zero-budget setup instructions and a current official model-access caveat. Live Gemini, complete deletion and running-job cancellation remain unverified or incomplete.
+
+## Unsaved Studio navigation protection
+
+- Switched the application to React Router's data router and added a navigation blocker for unsaved Studio edits, including browser Back/Forward. Reload and tab-close still use the browser's native `beforeunload` warning; changing selected versions retains its separate confirmation. Synthetic browser tests exercised cancelling and confirming Back and Forward navigation, plus auth and analysis navigation.
+- Frontend lint, 24 tests and build passed; six isolated Playwright checks passed. Subsequent route splitting reduced the main bundle as described above. Historical audit notes below describe the earlier behavior.
+
 ## English README and diagrams
 
 - Rewrote the root README in English with a self-contained project overview, native and optional Docker setup, architecture and workflow diagrams, source-file responsibilities, data flow, scoring, APIs, testing and known limitations. Mock output and unverified live/cloud functionality remain clearly identified.

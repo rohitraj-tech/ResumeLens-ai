@@ -75,6 +75,10 @@ test('studio handles quota errors, unsaved edits and responsive diff review', as
     .getByRole('link', { name: 'Overview' })
     .click();
   await expect(page).toHaveURL(/\/app\/studio$/);
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.evaluate(() => window.history.back());
+  await expect(page).toHaveURL(/\/app\/studio$/);
+  await expect(page.getByText('Unsaved changes')).toBeVisible();
   await page.screenshot({
     path: 'client/test-results/improvement-studio-desktop.png',
     fullPage: true
@@ -97,5 +101,29 @@ test('studio handles quota errors, unsaved edits and responsive diff review', as
   );
   await page.getByRole('button', { name: 'Suggest improvements for up to 5 lines' }).click();
   await expect(page.getByText('1 suggestions ready. Review each before accepting.')).toBeVisible();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.evaluate(() => window.history.back());
+  await expect(page).toHaveURL(/\/app$/);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.evaluate(() => window.history.forward());
+  await expect(page).toHaveURL(/\/app\/studio$/);
+  await page
+    .getByRole('complementary', { name: 'Workspace navigation' })
+    .getByRole('link', { name: 'Overview' })
+    .click();
+  await expect(page).toHaveURL(/\/app$/);
+  await page.evaluate(() => window.history.back());
+  await expect(page).toHaveURL(/\/app\/studio$/);
+  await page.getByRole('combobox', { name: 'Resume', exact: true }).selectOption(resume._id);
+  await page.getByRole('combobox', { name: 'Original version' }).selectOption(versions[0]._id);
+  await page.getByRole('button', { name: 'Load version into editor' }).click();
+  await page.getByLabel('Editable resume').fill('Synthetic unsaved edit');
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.evaluate(() => window.history.forward());
+  await expect(page).toHaveURL(/\/app\/studio$/);
+  await expect(page.getByLabel('Editable resume')).toHaveValue('Synthetic unsaved edit');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.evaluate(() => window.history.forward());
+  await expect(page).toHaveURL(/\/app$/);
   expect(errors).toEqual([]);
 });

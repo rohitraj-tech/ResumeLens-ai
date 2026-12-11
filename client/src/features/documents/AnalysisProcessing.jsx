@@ -48,8 +48,8 @@ export function AnalysisProcessing({
       {jobId && (
         <>
           <p>
-            Tracking job {jobId}. This page can be refreshed. Running jobs cannot currently be
-            cancelled.
+            Tracking job {jobId}. This page can be refreshed. A running job can be requested to
+            cancel before validation; an in-flight provider request may still consume quota.
           </p>
           {external && (
             <label>

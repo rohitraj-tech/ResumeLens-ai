@@ -55,7 +55,7 @@ Use only claims you can explain and verify. The project is an in-progress portfo
 41. **Why AOF and noeviction for the queue?** Persistence reduces restart loss and noeviction prevents arbitrary job/lock eviction; guarantees still depend on failure modes.
 42. **What happens if Redis is unavailable?** Background admission returns 503; the synchronous path and stored reports remain separately available.
 43. **How are duplicate persisted results prevented?** A unique background job identifier and idempotent lookup constrain duplicate analysis records.
-44. **Can a running job be cancelled?** No; queued cancellation exists but in-flight cancellation is not implemented.
+44. **Can a running job be cancelled?** A cancellation can be requested before validation. It is best effort: the provider call is not interrupted, quota may be consumed, and cancellation is rejected after validation begins.
 45. **Is analysis-result caching complete?** No. Suggestion caching exists; the analysis-result cache is not wired into creation.
 46. **What does the Lab measure?** Synthetic mock experiments and owner-scoped execution timing, not live provider accuracy or complete system health.
 47. **How are job listings sourced?** India uses Youth4work's public API; remote listings use Arbeitnow. Links and source limitations are shown.
@@ -70,7 +70,7 @@ Use only claims you can explain and verify. The project is an in-progress portfo
 56. **What are the cloud free-tier constraints?** Sleeping, cold starts, ephemeral storage, Atlas limits and nonpersistent free hosted queue options prevent claiming durable full cloud operation.
 57. **Why same-origin hosting?** It simplifies cookie and CSRF behavior; production still requires HTTPS and correct origin/proxy settings.
 58. **What is CI expected to run?** Lint, formatting, client tests, isolated MongoDB/Redis server tests and a production build with mock AI.
-59. **What remains unfinished?** Complete account deletion, in-flight cancellation, analysis caching, broader recovery/UI coverage and live Gemini/cloud verification.
+59. **What remains unfinished?** Complete account deletion, stronger cancellation/recovery guarantees, analysis caching, broader recovery/UI coverage and live Gemini/cloud verification.
 60. **What would you do before production?** Resolve the documented security/recovery gaps, use authenticated isolated infrastructure, verify backups and perform representative load and penetration testing.
 
 ## Exercises

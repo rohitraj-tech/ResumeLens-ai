@@ -517,8 +517,8 @@ export function Workflow() {
               </p>
             )}
             <p className="helper">
-              Background analysis requires the queue and a running worker. Only queued jobs can be
-              cancelled.
+              Background analysis requires the queue and a running worker. Running jobs can be
+              requested to cancel before validation; an in-flight provider call may still finish.
             </p>
           </>
         )}

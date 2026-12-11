@@ -152,7 +152,7 @@ If the score is unavailable, review the actual job requirements and run a new an
 
 The mock is not a semantic AI model and its output is not a reliable hiring assessment. To configure Gemini, first verify the **current** model availability, free-tier quota, terms, and disabled billing for your Google project. Then configure `AI_PROVIDER=gemini`, `AI_MODEL`, `GEMINI_API_KEY`, and `AI_FREE_TIER_CONFIRMED=true` in the server environment. The confirmation flag is an operator attestation; the application cannot verify Google billing status. Never put the key in frontend code, Git, or chat.
 
-External analysis requires explicit consent. Contact masking is best effort; names and other identifying details may remain. Start with synthetic resumes. See [AI_ENGINE.md](docs/AI_ENGINE.md) and [COST_AND_QUOTA_LIMITS.md](docs/COST_AND_QUOTA_LIMITS.md).
+External analysis requires explicit consent. Contact masking is best effort; names and other identifying details may remain. Start with synthetic resumes. See the [step-by-step Gemini setup](docs/GEMINI_SETUP.md), [AI_ENGINE.md](docs/AI_ENGINE.md), and [COST_AND_QUOTA_LIMITS.md](docs/COST_AND_QUOTA_LIMITS.md).
 
 ## Architecture
 
@@ -409,17 +409,17 @@ Set `PLAYWRIGHT_BROWSER_PATH` to use an installed browser and `PLAYWRIGHT_BASE_U
 
 ## Troubleshooting
 
-| Problem                    | What to check                                                                                                                      |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend does not open     | Check the `npm run dev` terminal and port 5173 for an existing process or conflict.                                                |
-| Readiness returns 503      | Check that MongoDB is running and `MONGODB_URI` points to it.                                                                      |
-| Login or session fails     | Use the configured frontend origin, enable cookies, and check `CORS_ORIGIN` and the stable `JWT_SECRET`.                           |
-| Upload fails               | Check PDF/DOCX type, signature, and file size. Password-protected or scanned files may not parse; direct text is an alternative.   |
-| Score unavailable          | Verify the real job description contains clearly stated requirements and run a new analysis. Mock skill recognition is limited.    |
-| Daily AI limit reached     | Review configured application caps. Adjust mock-only local limits cautiously; do not blindly raise Gemini limits.                  |
-| Background job unavailable | Check durable queue configuration, `noeviction`, connection URL, and the separate worker. Synchronous analysis is a separate path. |
-| Gemini fails               | Check the key, configured model, quota, consent, and billing status without exposing credentials. Live integration is unverified.  |
-| Unsaved Studio edits       | Save before browser back/forward; the current single-page navigation guard does not intercept those controls.                      |
+| Problem                    | What to check                                                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Frontend does not open     | Check the `npm run dev` terminal and port 5173 for an existing process or conflict.                                                                                |
+| Readiness returns 503      | Check that MongoDB is running and `MONGODB_URI` points to it.                                                                                                      |
+| Login or session fails     | Use the configured frontend origin, enable cookies, and check `CORS_ORIGIN` and the stable `JWT_SECRET`.                                                           |
+| Upload fails               | Check PDF/DOCX type, signature, and file size. Password-protected or scanned files may not parse; direct text is an alternative.                                   |
+| Score unavailable          | Verify the real job description contains clearly stated requirements and run a new analysis. Mock skill recognition is limited.                                    |
+| Daily AI limit reached     | Review configured application caps. Adjust mock-only local limits cautiously; do not blindly raise Gemini limits.                                                  |
+| Background job unavailable | Check durable queue configuration, `noeviction`, connection URL, and the separate worker. Synchronous analysis is a separate path.                                 |
+| Gemini fails               | Check the key, configured model, quota, consent, and billing status without exposing credentials. Live integration is unverified.                                  |
+| Unsaved Studio edits       | Save your changes before leaving. The app prompts for in-app navigation and browser back/forward; browser reload or tab closure uses the browser's native warning. |
 
 ## Security and known limitations
 

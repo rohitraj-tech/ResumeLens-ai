@@ -312,7 +312,7 @@ export async function runAnalysis({
     await AIExecution.updateOne(
       { _id: execution.id, owner },
       {
-        status: 'failed',
+        status: safeError.code === 'JOB_CANCELLED' ? 'cancelled' : 'failed',
         durationMs: Date.now() - started,
         errorCode: safeError.code,
         events,

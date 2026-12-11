@@ -54,7 +54,7 @@ test('real authentication feedback, session restoration and protected redirect',
     {
       name: 'resumelens_session',
       value: 'invalid-expired-session',
-      url: 'http://127.0.0.1:5173',
+      url: new URL(page.url()).origin,
       httpOnly: true,
       sameSite: 'Strict'
     }
